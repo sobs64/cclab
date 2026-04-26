@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cloud Computing Experiments</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+        }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        section {
+            background: white;
+            margin: 20px;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        h2 {
+            color: #2c3e50;
+        }
+        ol {
+            line-height: 1.6;
+        }
+        pre {
+            background: #eee;
+            padding: 10px;
+            overflow-x: auto;
+            border-radius: 5px;
+        }
+        code {
+            color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Cloud Computing Lab - Step by Step Execution</h1>
+</header>
+
+<!-- DOCKER -->
+<section>
+    <h2>1. Docker - Web App Deployment</h2>
+    <li><a href="https://docs.google.com/document/d/1mi1qkFJ8e2LN5mA88zS6Uo8j_I7vnkR4/edit" target="_blank">Docker Lab Instructions</a></li>
+    <ol>
+        <li>Create EC2 instance (Linux)</li>
+        <li>Connect to instance</li>
+        <li>Install Docker</li>
+        <li>Run container</li>
+        <li>Access via Public IP</li>
+    </ol>
+
+    <h3>Commands:</h3>
+    <pre><code>
+sudo yum update -y
+sudo yum install docker -y
+sudo service docker start
+sudo service docker status
+sudo su
+docker version
+docker pull nginx
+docker images
+docker run -d -p 80:80 nginx
+docker ps
+    </code></pre>
+</section>
+
+<!-- S3 -->
+<section>
+    <h2>2. AWS S3 - Static Website Hosting</h2>
+    <li><a href="https://docs.google.com/document/d/1YF2RUb5VyZkyzKy_XgkUQ84r-TOOaS8h/edit" target="_blank">S3 Bucket Instructions</a></li>
+        <li>Go to S3 → Create Bucket</li>
+        <li>Upload HTML file</li>
+        <li>Enable Static Website Hosting</li>
+        <li>Set bucket policy</li>
+        <li>Open generated URL</li>
+    </ol>
+
+    <h3>Bucket Policy:</h3>
+    <pre><code>
+{
+ "Version": "2012-10-17",
+ "Statement": [
+   {
+     "Sid": "PublicReadGetObject",
+     "Effect": "Allow",
+     "Principal": "*",
+     "Action": ["s3:GetObject"],
+     "Resource": ["arn:aws:s3:::<Bucket-Name>/*"]
+   }
+ ]
+}
+    </code></pre>
+</section>
+
+<!-- REST API -->
+<section>
+    <h2>3. REST API using API Gateway</h2>
+    <li><a href="https://docs.google.com/document/d/1JCPAp4ebw7Z4wEiZ9ayN-EAjAw_sL3Nb/edit" target="_blank">REST API Lab Instructions</a></li>
+    
+    <ol>
+        <li>Create Lambda function</li>
+        <li>Test function URL</li>
+        <li>Go to API Gateway → Create REST API</li>
+        <li>Create GET method</li>
+        <li>Link Lambda function</li>
+        <li>Deploy API</li>
+        <li>Test using URL</li>
+    </ol>
+
+    <h3>Lambda Sample Code:</h3>
+    <pre><code>
+import json
+
+def lambda_handler(event, context):
+    return {
+        "statusCode": 200,
+        "body": json.dumps({
+            "message": "Hello from Lambda!"
+        })
+    }
+    </code></pre>
+</section>
+
+<!-- STEP FUNCTIONS -->
+<section>
+    <h2>4. AWS Step Functions</h2>
+    <li><a href="https://docs.google.com/document/d/1miPRzTkwbT3f8OdJCGLJgI3AzmC__0Gw/edit" target="_blank">Step Functions Lab Instructions</a></li>
+    <ol>
+        <li>Create SNS topic</li>
+        <li>Create State Machine</li>
+        <li>Paste JSON definition</li>
+        <li>Execute with input</li>
+        <li>Observe workflow</li>
+    </ol>
+
+    <h3>State Machine Code:</h3>
+    <pre><code>
+{
+ "StartAt": "StartHere",
+ "States": {
+   "StartHere": {
+     "Type": "Pass",
+     "Next": "SubjectChoice"
+   },
+   "SubjectChoice": {
+     "Type": "Choice",
+     "Choices": [
+       {
+         "Variable": "$.Subject",
+         "StringEquals": "Physics",
+         "Next": "Physics"
+       },
+       {
+         "Variable": "$.Subject",
+         "StringEquals": "Maths",
+         "Next": "Maths"
+       }
+     ],
+     "Default": "EndState"
+   },
+   "Physics": {
+     "Type": "Pass",
+     "Next": "CheckMarks"
+   },
+   "Maths": {
+     "Type": "Pass",
+     "Next": "CheckMarks"
+   },
+   "CheckMarks": {
+     "Type": "Choice",
+     "Choices": [
+       {
+         "Variable": "$.Marks",
+         "NumericGreaterThan": 70,
+         "Next": "EndState"
+       }
+     ],
+     "Default": "EndState"
+   },
+   "EndState": {
+     "Type": "Pass",
+     "End": true
+   }
+ }
+}
+    </code></pre>
+
+    <h3>Sample Input:</h3>
+    <pre><code>
+{
+ "Subject": "Maths",
+ "Marks": 76
+}
+    </code></pre>
+</section>
+
+</body>
+</html>
